@@ -15,13 +15,15 @@
       "service_uuid": "d97352b0-d19e-11e2-9e96-0800200c9a66"
     }
   ],
+  "categories": ["climate.thermostats_heating"],
   "codeowners": [
     "@johnfromul"
   ],
   "config_flow": true,
   "dependencies": [
     "bluetooth",
-    "frontend"
+    "frontend",
+    "http"
   ],
   "documentation": "https://github.com/johnfromul/terma_moa_blue",
   "integration_type": "device",

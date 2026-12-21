@@ -61,15 +61,20 @@
       },
       "operating_mode": {
         "name": "Modalità operativa",
-        "state": {
-          "OFF_MANUAL": "Spenta manualmente",
-          "OFF": "Spenta",
-          "ON": "Accesa",
-          "MANUAL": "Manuale",
-          "ROOM_TEMP_MANUAL": "Temperatura ambiente (manuale)",
-          "ELEMENT_TEMP_MANUAL": "Temperatura della resistenza (manuale)",
-          "ROOM_TEMP_SCHEDULE": "Temperatura ambiente (programma)",
-          "ELEMENT_TEMP_SCHEDULE": "Temperatura della resistenza (programma)"
+        "state_attributes": {
+          "mode": {
+            "name": "Modalità",
+            "state": {
+              "off_manual": "Spenta manualmente",
+              "off": "Spenta",
+              "on": "Accesa",
+              "manual": "Manuale",
+              "room_temp_manual": "Temperatura ambiente (manuale)",
+              "element_temp_manual": "Temperatura della resistenza (manuale)",
+              "room_temp_schedule": "Temperatura ambiente (programma)",
+              "element_temp_schedule": "Temperatura della resistenza (programma)"
+            }
+          }
         }
       }
     }

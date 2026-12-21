@@ -61,15 +61,20 @@
       },
       "operating_mode": {
         "name": "Operating Mode",
-        "state": {
-          "OFF_MANUAL": "Switched off manually",
-          "OFF": "Off",
-          "ON": "On",
-          "MANUAL": "Manual",
-          "ROOM_TEMP_MANUAL": "Room temperature (manual)",
-          "ELEMENT_TEMP_MANUAL": "Element temperature (manual)",
-          "ROOM_TEMP_SCHEDULE": "Room temperature (schedule)",
-          "ELEMENT_TEMP_SCHEDULE": "Element temperature (schedule)"
+        "state_attributes": {
+          "mode": {
+            "name": "Mode",
+            "state": {
+              "off_manual": "Switched off manually",
+              "off": "Off",
+              "on": "On",
+              "manual": "Manual",
+              "room_temp_manual": "Room temperature (manual)",
+              "element_temp_manual": "Element temperature (manual)",
+              "room_temp_schedule": "Room temperature (schedule)",
+              "element_temp_schedule": "Element temperature (schedule)"
+            }
+          }
         }
       }
     }

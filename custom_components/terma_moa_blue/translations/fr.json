@@ -61,15 +61,20 @@
       },
       "operating_mode": {
         "name": "Mode de fonctionnement",
-        "state": {
-          "OFF_MANUAL": "Arrêt manuel",
-          "OFF": "Arrêt",
-          "ON": "Marche",
-          "MANUAL": "Manuel",
-          "ROOM_TEMP_MANUAL": "Température ambiante (manuel)",
-          "ELEMENT_TEMP_MANUAL": "Température de la résistance (manuel)",
-          "ROOM_TEMP_SCHEDULE": "Température ambiante (programme)",
-          "ELEMENT_TEMP_SCHEDULE": "Température de la résistance (programme)"
+        "state_attributes": {
+          "mode": {
+            "name": "Mode",
+            "state": {
+              "off_manual": "Arrêt manuel",
+              "off": "Arrêt",
+              "on": "Marche",
+              "manual": "Manuel",
+              "room_temp_manual": "Température ambiante (manuel)",
+              "element_temp_manual": "Température de la résistance (manuel)",
+              "room_temp_schedule": "Température ambiante (programme)",
+              "element_temp_schedule": "Température de la résistance (programme)"
+            }
+          }
         }
       }
     }

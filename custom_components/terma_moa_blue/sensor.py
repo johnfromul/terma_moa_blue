@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, OperatingMode
+from .const import DOMAIN
 from .coordinator import TermaMoaBlueCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -67,8 +67,6 @@ SENSORS: tuple[TermaMoaBlueSensorEntityDescription, ...] = (
         key="operating_mode",
         translation_key="operating_mode",
         icon="mdi:cog",
-        device_class=SensorDeviceClass.ENUM,
-        options=[mode.name for mode in OperatingMode],
         value_fn=lambda coord: coord.device.mode.name if coord.device.mode is not None else None,
     ),
 )
@@ -114,6 +112,15 @@ class TermaMoaBlueSensor(CoordinatorEntity[TermaMoaBlueCoordinator], SensorEntit
     def suggested_object_id(self) -> str:
         """Use the original English ID base independently of the HA language."""
         return self.entity_description.key.replace("_", " ").title()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Expose a translatable mode while keeping legacy uppercase states."""
+        if self.entity_description.key == "operating_mode":
+            mode = self.coordinator.device.mode
+            if mode is not None:
+                return {"mode": mode.name.lower()}
+        return None
 
     @property
     def native_value(self) -> float | str | None:

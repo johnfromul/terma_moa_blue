@@ -128,11 +128,15 @@ class Localization(TestCase):
                 self.assertEqual(key, keys[i])
                 domain = "climate" if i < 2 else "sensor"
                 self.assertEqual(CATALOGS["en"]["entity"][domain][key]["name"], original[i])
-            modes = CATALOGS["en"]["entity"]["sensor"]["operating_mode"]["state"]
-            self.assertEqual(set(modes), {m.name for m in sensor.OperatingMode})
-            self.assertEqual(set(modes), set(entities[-1].entity_description.options))
-            for mode in sensor.OperatingMode:
+            modes = CATALOGS["en"]["entity"]["sensor"]["operating_mode"]["state_attributes"]["mode"]["state"]
+            self.assertEqual(set(modes), {m.name.lower() for m in climate.OperatingMode})
+            coord.device.mode = None
+            self.assertIsNone(entities[-1].extra_state_attributes)
+            self.assertIsNone(entities[-1].native_value)
+            self.assertTrue(all(x.extra_state_attributes is None for x in entities[2:-1]))
+            for mode in climate.OperatingMode:
                 coord.device.mode = mode
                 self.assertEqual(entities[-1].native_value, mode.name)
+                self.assertEqual(entities[-1].extra_state_attributes, {"mode": mode.name.lower()})
                 for entity in entities[:2]:
                     self.assertIn(entity.hvac_mode, ("off", "heat"))

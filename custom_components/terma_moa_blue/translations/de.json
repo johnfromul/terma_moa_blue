@@ -61,15 +61,20 @@
       },
       "operating_mode": {
         "name": "Betriebsart",
-        "state": {
-          "OFF_MANUAL": "Manuell ausgeschaltet",
-          "OFF": "Aus",
-          "ON": "Ein",
-          "MANUAL": "Manuell",
-          "ROOM_TEMP_MANUAL": "Raumtemperatur (manuell)",
-          "ELEMENT_TEMP_MANUAL": "Heizstabtemperatur (manuell)",
-          "ROOM_TEMP_SCHEDULE": "Raumtemperatur (Zeitplan)",
-          "ELEMENT_TEMP_SCHEDULE": "Heizstabtemperatur (Zeitplan)"
+        "state_attributes": {
+          "mode": {
+            "name": "Modus",
+            "state": {
+              "off_manual": "Manuell ausgeschaltet",
+              "off": "Aus",
+              "on": "Ein",
+              "manual": "Manuell",
+              "room_temp_manual": "Raumtemperatur (manuell)",
+              "element_temp_manual": "Heizstabtemperatur (manuell)",
+              "room_temp_schedule": "Raumtemperatur (Zeitplan)",
+              "element_temp_schedule": "Heizstabtemperatur (Zeitplan)"
+            }
+          }
         }
       }
     }

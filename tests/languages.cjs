@@ -77,7 +77,7 @@ const dir = path.resolve("custom_components/terma_moa_blue");
       assert.equal(result.autoName,"Balkon "+texts.entity.climate.element_climate.name);
       assert.equal(result.editorName,result.autoName);
       assert(result.threshold.includes(code==="en"?"23.3 °C":"23,3 °C"),result.threshold);
-      assert(result.badge.endsWith(texts.entity.sensor.operating_mode.state.ON));
+      assert(result.badge.endsWith(texts.entity.sensor.operating_mode.state_attributes.mode.state.on));
       assert(result.panel && result.fits,language);
       assert.deepEqual(result.config,config);
       assert.equal(result.calls,0);

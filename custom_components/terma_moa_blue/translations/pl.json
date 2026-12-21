@@ -61,15 +61,20 @@
       },
       "operating_mode": {
         "name": "Tryb pracy",
-        "state": {
-          "OFF_MANUAL": "Wyłączono ręcznie",
-          "OFF": "Wyłączona",
-          "ON": "Włączona",
-          "MANUAL": "Ręczny",
-          "ROOM_TEMP_MANUAL": "Temperatura pomieszczenia (ręcznie)",
-          "ELEMENT_TEMP_MANUAL": "Temperatura grzałki (ręcznie)",
-          "ROOM_TEMP_SCHEDULE": "Temperatura pomieszczenia (harmonogram)",
-          "ELEMENT_TEMP_SCHEDULE": "Temperatura grzałki (harmonogram)"
+        "state_attributes": {
+          "mode": {
+            "name": "Tryb",
+            "state": {
+              "off_manual": "Wyłączono ręcznie",
+              "off": "Wyłączona",
+              "on": "Włączona",
+              "manual": "Ręczny",
+              "room_temp_manual": "Temperatura pomieszczenia (ręcznie)",
+              "element_temp_manual": "Temperatura grzałki (ręcznie)",
+              "room_temp_schedule": "Temperatura pomieszczenia (harmonogram)",
+              "element_temp_schedule": "Temperatura grzałki (harmonogram)"
+            }
+          }
         }
       }
     }

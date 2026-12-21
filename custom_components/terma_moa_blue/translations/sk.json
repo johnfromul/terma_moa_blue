@@ -61,15 +61,20 @@
       },
       "operating_mode": {
         "name": "Prevádzkový režim",
-        "state": {
-          "OFF_MANUAL": "Ručne vypnuté",
-          "OFF": "Vypnuté",
-          "ON": "Zapnuté",
-          "MANUAL": "Ručne",
-          "ROOM_TEMP_MANUAL": "Izbová teplota (ručne)",
-          "ELEMENT_TEMP_MANUAL": "Teplota tyče (ručne)",
-          "ROOM_TEMP_SCHEDULE": "Izbová teplota (podľa plánu)",
-          "ELEMENT_TEMP_SCHEDULE": "Teplota tyče (podľa plánu)"
+        "state_attributes": {
+          "mode": {
+            "name": "Režim",
+            "state": {
+              "off_manual": "Ručne vypnuté",
+              "off": "Vypnuté",
+              "on": "Zapnuté",
+              "manual": "Ručne",
+              "room_temp_manual": "Izbová teplota (ručne)",
+              "element_temp_manual": "Teplota tyče (ručne)",
+              "room_temp_schedule": "Izbová teplota (podľa plánu)",
+              "element_temp_schedule": "Teplota tyče (podľa plánu)"
+            }
+          }
         }
       }
     }

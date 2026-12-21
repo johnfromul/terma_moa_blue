@@ -22,7 +22,7 @@ Control Terma MOA Blue towel radiator heating elements over local Bluetooth. Pai
 3. **Disconnect the phone app.** For a new pairing, hold the temperature button on the heater for about five seconds until the blue LED flashes, then immediately confirm in Home Assistant. For an existing pairing, just confirm.
 4. **Wait for verification.** The integration supplies the PIN through a temporary BlueZ agent for the selected heater. It checks the pairing and reads the temperatures and operating mode before saving the entry. This can take more than a minute. No terminal commands, nRF app or manual PIN entry are needed.
 
-Each heater gets two climate entities for room and element temperature, four temperature sensors for current and target readings, and one operating mode sensor. The thermostat card uses **Element Temperature** climate entities.
+Each heater gets two climate entities for room and element temperature, four temperature sensors for current and target readings, and one operating mode sensor. The thermostat card uses **Element Temperature** climate entities. The operating mode sensor keeps its original uppercase state for automations and exposes a translated mode in its attributes.
 
 ## Add the thermostat to your dashboard
 
