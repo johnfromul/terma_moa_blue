@@ -19,6 +19,8 @@
 
 Integrace načte kartu automaticky. Po obnovení stránky zvolte **Upravit nástěnku → Přidat kartu → Terma MOA Blue · Termostat**. V editoru změňte název, zaškrtněte tyče a případně vyberte pokojové čidlo. Uložení karty topení nespouští. Není třeba kopírovat soubory do `www` ani vytvářet pomocníky nebo automatizace.
 
+V části **Topné tyče** můžete pod každou vybranou tyčí vyplnit **Název tyče (volitelné)**, například „Dveře“ nebo „Balkon“. Změnu uložte. Vlastní názvy platí jen pro tuto kartu. Názvy a ID entit v Home Assistantu ani automatizace se nezmění. Vymazáním textu obnovíte výchozí název.
+
 | Ovládání | Funkce |
 | --- | --- |
 | **Vypnout** | Ukončí regulaci a požádá o vypnutí celé skupiny. Ověřte potvrzení u každé tyče. |

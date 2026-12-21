@@ -12,8 +12,13 @@ name: Bathroom
 heaters:
   - climate.left_element_temperature
   - climate.right_element_temperature
+heater_names:
+  climate.left_element_temperature: Door
+  climate.right_element_temperature: Balcony
 sensor: sensor.bathroom_temperature
 ```
+
+The optional `heater_names` map sets the labels shown next to each heater's temperature and status. Use the same entity IDs as in `heaters`. Omit either name to keep its default label. In the visual editor, use **Heating elements → Heater name (optional)**. These labels belong to the card and are never sent to the thermostat action.
 
 For separate thermostats, add one card per heater with its own name. Omit the sensor for manual control only. Keep active groups disjoint.
 

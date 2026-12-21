@@ -32,7 +32,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     path = Path(__file__).with_name("thermostat.js")
     try:
         await hass.http.async_register_static_paths([StaticPathConfig(url, str(path), False)])
-        frontend.add_extra_js_url(hass, url + "?v=1.0.24")
+        frontend.add_extra_js_url(hass, url + "?v=1.0.25")
     except Exception:
         _LOGGER.exception("Cannot register Terma thermostat card")
     return True

@@ -42,7 +42,7 @@ const dir = path.resolve("custom_components/terma_moa_blue");
       applyLocale({language:"en"});
       card.$("settings").click();
     },config);
-    const descriptions=new Set();
+    const descriptions=new Set(), nameLabels=new Set();
     for(const language of ["cs","en-GB","sk","pl","de-DE","fr","it","es-419","cs_CZ","nl"]){
       const code=language==="nl"?"en":language.slice(0,2);
       const texts=require(path.join(dir,"translations",code+".json"));
@@ -55,12 +55,13 @@ const dir = path.resolve("custom_components/terma_moa_blue");
         return {
           manual:card.$("manual").textContent, picker:customCards[0].description,
           heaters:root.querySelector("legend").textContent,
+          nameLabel:root.querySelector(".heater-name").firstChild.textContent,
           selected:root.querySelector("select").value,
           checked:root.querySelectorAll("input:checked").length,
           title:card.$("name").textContent,
           name:card.shadowRoot.querySelector(".member span").textContent,
           autoName:card.shadowRoot.querySelector(".member:last-child span").textContent,
-          editorName:root.querySelector("fieldset label:last-child span").firstChild.textContent,
+          editorName:root.querySelectorAll("fieldset label:not(.heater-name) span")[1].firstChild.textContent,
           threshold:card.$("threshold").textContent, badge:card.shadowRoot.querySelector(".member b").textContent,
           panel:!card.$("panel").hidden,
           fits:document.body.scrollWidth <= window.innerWidth && card.$("panel").scrollWidth<=card.$("panel").clientWidth+1,
@@ -68,6 +69,8 @@ const dir = path.resolve("custom_components/terma_moa_blue");
         };
       },{language,code,original:texts.entity.climate.element_climate.name});
       descriptions.add(result.picker);
+      assert(result.nameLabel && result.nameLabel!=="heaterName");
+      nameLabels.add(result.nameLabel);
       assert.equal(result.manual,texts.selector.thermostat_mode.options.manual);
       assert.equal(result.heaters,texts.services.thermostat.fields.heaters.name);
       assert.equal(result.selected,config.sensor);
@@ -83,6 +86,7 @@ const dir = path.resolve("custom_components/terma_moa_blue");
       assert.equal(result.calls,0);
     }
     assert.equal(descriptions.size,8);
+    assert.equal(nameLabels.size,8);
     const mismatch=await page.evaluate(()=>{
       h.config.language="cs";
       h.entities["climate.b"].name="Teplota topné tyče";

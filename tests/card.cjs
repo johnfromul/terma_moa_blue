@@ -24,22 +24,63 @@ const path=require("node:path");
       editor.hass=h;
       window.config={type:"custom:"+type,...C.getStubConfig()};
       editor.setConfig(config);
-      editor.addEventListener("config-changed",e=>{window.config=e.detail.config;editor.setConfig(config)});
+      window.shortcuts=[];
+      for (const type of ["keydown","keypress","keyup"]) {
+        document.addEventListener(type,e=>{
+          if (/^[a-z]$/i.test(e.key)) shortcuts.push([type,e.key]);
+        });
+      }
+      editor.addEventListener("config-changed",e=>{
+        window.config=e.detail.config;
+        if (e.composedPath()[0]===editor && editor.shadowRoot.activeElement?.type==="text") {
+          setTimeout(()=>{
+            editor.setConfig(structuredClone(config));
+            editor.hass={...h,entities:{}};
+            window.echoes++;
+          },0);
+        } else editor.setConfig(config);
+      });
+      window.echoes=0;
       document.body.append(editor);
     });
     const check=page.locator("input[type=checkbox]");
     assert.equal(await check.count(),2);
     await check.nth(0).check(); await check.nth(1).check();
     await page.locator("select").selectOption("sensor.room");
-    await page.locator("input:not([type=checkbox])").fill("Koupelna žebříky");
-    await page.locator("input:not([type=checkbox])").press("Tab");
+    await page.locator("input:not([type=checkbox]):not(fieldset input)").fill("Koupelna žebříky");
+    await page.locator("input:not([type=checkbox]):not(fieldset input)").press("Tab");
     assert.equal(await page.evaluate(()=>window.customCards.length),1);
     assert.deepEqual(await page.evaluate(()=>config.heaters),["climate.left","climate.right"]);
+    const names=page.locator("fieldset input[type=text]");
+    await names.first().click();
+    await page.keyboard.type("Dv");
+    await page.waitForFunction(()=>window.echoes>=2,null,{timeout:2500});
+    assert(await names.first().evaluate(n=>n.matches(":focus") && n.selectionStart===2));
+    await page.keyboard.type("ere",{delay:25});
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.insertText("ř");
+    await names.last().click();
+    await page.keyboard.type("Balkon",{delay:25});
+    assert.deepEqual(await page.evaluate(()=>shortcuts),[]);
+    assert.deepEqual(await page.evaluate(()=>config.heater_names),{"climate.left":"Dveře","climate.right":"Balkon"});
+    assert.equal(await page.evaluate(()=>out.length),0);
     await page.evaluate(()=>{
       editor.remove();
       window.card=document.createElement("terma-moa-thermostat");
       card.setConfig(config);card.hass=h;document.body.append(card);
     });
+    assert.equal(await page.evaluate(()=>out.length),0);
+    assert.deepEqual(await page.locator(".member span").allTextContents(),["Dveře","Balkon"]);
+    await page.evaluate(()=>{
+      editor.setConfig(structuredClone(config));
+      document.body.append(editor);
+    });
+    assert.equal(await names.first().inputValue(),"Dveře");
+    await names.last().fill("");
+    assert.deepEqual(await page.evaluate(()=>config.heater_names),{"climate.left":"Dveře"});
+    await page.evaluate(()=>{editor.remove();card.setConfig(config);card.hass=h;});
+    assert.deepEqual(await page.locator(".member span").allTextContents(),["Dveře","Pravý žebřík"]);
     assert.equal(await page.evaluate(()=>out.length),0);
     const heading=page.locator("#name"), glow=page.locator("#glow");
     const verifyHeader=async title=>{

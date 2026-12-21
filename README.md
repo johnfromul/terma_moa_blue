@@ -28,6 +28,8 @@ Each heater gets two climate entities for room and element temperature, four tem
 
 The integration registers the card module automatically. Refresh the browser or reopen the app after the Core restart. In the dashboard editor, choose **Add card → Terma MOA Blue · Thermostat**. Enter a name, select one or more heaters and optionally select a room temperature sensor. Save the card. Saving or opening it does not start heating.
 
+**New in 1.0.25** — Give each heater a short name on the card. Under **Heating elements**, enter a **Heater name (optional)** for each selected heater, such as **Door** or **Balcony**, then save. Clear the field to restore the default label. These names apply only to this card. Home Assistant entity names, IDs and automations stay the same. See the [YAML example](EXAMPLES.md#one-thermostat-for-two-heaters).
+
 | Control | What it does |
 | --- | --- |
 | **Off** | Stops regulation and requests shutdown of every heater in the group. Check the individual confirmations. |

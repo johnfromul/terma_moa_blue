@@ -61,7 +61,8 @@ const messages = {
       "current_element_temperature": "Current Element Temperature",
       "target_element_temperature": "Target Element Temperature",
       "operating_mode": "Operating Mode"
-    }
+    },
+    "heaterName": "Heater name (optional)"
   },
   "cs": {
     "title": "Termostat",
@@ -120,7 +121,8 @@ const messages = {
       "current_element_temperature": "Aktuální teplota topné tyče",
       "target_element_temperature": "Cílová teplota topné tyče",
       "operating_mode": "Provozní režim"
-    }
+    },
+    "heaterName": "Název tyče (volitelné)"
   },
   "sk": {
     "title": "Termostat",
@@ -179,7 +181,8 @@ const messages = {
       "current_element_temperature": "Aktuálna teplota vykurovacej tyče",
       "target_element_temperature": "Cieľová teplota vykurovacej tyče",
       "operating_mode": "Prevádzkový režim"
-    }
+    },
+    "heaterName": "Názov tyče (voliteľné)"
   },
   "pl": {
     "title": "Termostat",
@@ -238,7 +241,8 @@ const messages = {
       "current_element_temperature": "Aktualna temperatura grzałki",
       "target_element_temperature": "Docelowa temperatura grzałki",
       "operating_mode": "Tryb pracy"
-    }
+    },
+    "heaterName": "Nazwa grzałki (opcjonalnie)"
   },
   "de": {
     "title": "Thermostat",
@@ -297,7 +301,8 @@ const messages = {
       "current_element_temperature": "Aktuelle Heizstabtemperatur",
       "target_element_temperature": "Solltemperatur des Heizstabs",
       "operating_mode": "Betriebsart"
-    }
+    },
+    "heaterName": "Name des Heizstabs (optional)"
   },
   "fr": {
     "title": "Thermostat",
@@ -356,7 +361,8 @@ const messages = {
       "current_element_temperature": "Température actuelle de la résistance",
       "target_element_temperature": "Température de consigne de la résistance",
       "operating_mode": "Mode de fonctionnement"
-    }
+    },
+    "heaterName": "Nom de la résistance (facultatif)"
   },
   "it": {
     "title": "Termostato",
@@ -415,7 +421,8 @@ const messages = {
       "current_element_temperature": "Temperatura attuale della resistenza",
       "target_element_temperature": "Temperatura desiderata della resistenza",
       "operating_mode": "Modalità operativa"
-    }
+    },
+    "heaterName": "Nome della resistenza (facoltativo)"
   },
   "es": {
     "title": "Termostato",
@@ -474,7 +481,8 @@ const messages = {
       "current_element_temperature": "Temperatura actual de la resistencia",
       "target_element_temperature": "Temperatura objetivo de la resistencia",
       "operating_mode": "Modo de funcionamiento"
-    }
+    },
+    "heaterName": "Nombre de la resistencia (opcional)"
   }
 };
 // Treat regional variants as the same language. HA may still be starting
@@ -521,8 +529,25 @@ function el(name, text) {
   return node;
 }
 class TermaEditor extends HTMLElement {
-  constructor() { super(); this.attachShadow({mode:"open"}); }
-  setConfig(config) { this.config = config; this.draw(); }
+  constructor() {
+    super();
+    const root=this.attachShadow({mode:"open"});
+    // Outside the shadow root HA sees the editor instead of the text input.
+    for (const type of ["keydown","keypress","keyup"]) {
+      root.addEventListener(type,e=>{
+        if (e.target.matches('input[type="text"]') && e.key!=="Escape") e.stopPropagation();
+      });
+    }
+    root.addEventListener("focusout",e=>{
+      if (this.pendingDraw && !root.contains(e.relatedTarget)) {
+        queueMicrotask(()=>{if (this.pendingDraw && !root.activeElement) this.draw();});
+      }
+    });
+  }
+  setConfig(config) {
+    this.config=config;
+    this.draw();
+  }
   set hass(hass) {
     const changed = this.lang !== language(hass) || this.serverLanguage !== hass.config?.language ||
       this.h?.entities !== hass.entities;
@@ -540,9 +565,16 @@ class TermaEditor extends HTMLElement {
   draw() {
     if (!this.h || !this.config) return;
     const c = this.config, ids = idsOf(c), root = this.shadowRoot;
+    // Config echoes and registry refreshes must not replace the field mid-keystroke.
+    if (root.activeElement?.matches('input[type="text"]')) {
+      this.pendingDraw=true;
+      return;
+    }
+    this.pendingDraw=false;
     const states = Object.entries(this.h.states);
     const text = key => translate(this.lang,key);
     const name = el("input");
+    name.type="text";
     name.placeholder = "Terma MOA Blue";
     name.value = c.name || "";
     name.maxLength = 72;
@@ -555,6 +587,7 @@ class TermaEditor extends HTMLElement {
       padding:11px 9px;border-radius:9px;box-sizing:border-box;border:1px solid var(--divider-color,#999);background:var(--card-background-color,#fff)}
       fieldset{margin:0;border:1px solid var(--divider-color,#999);border-radius:12px;min-width:0}
       fieldset label{display:flex;align-items:center;gap:10px;padding:10px 0;overflow-wrap:anywhere;cursor:pointer}
+      fieldset label.heater-name{display:block;padding:0 0 12px 29px;font-size:13px}
       input[type=checkbox]{width:19px;height:19px;flex-shrink:0;accent-color:var(--primary-color,#008ccc)}
       small,p{display:block;color:var(--secondary-text-color);font-weight:400;margin:3px 0;line-height:1.45}
     `),title);
@@ -572,6 +605,22 @@ class TermaEditor extends HTMLElement {
       const label = el("span",entityName(this.h,s) || id);
       label.append(el("small",id));
       row.append(box,label); group.append(row);
+      if (box.checked) {
+        const caption=el("label",text("heaterName"));
+        caption.className="heater-name";
+        const input=el("input");
+        input.type="text";
+        input.maxLength=72;
+        input.placeholder=entityName(this.h,s) || id;
+        input.value=typeof c.heater_names?.[id]==="string" ? c.heater_names[id] : "";
+        input.oninput=()=>{
+          const names={...(this.config.heater_names || {})};
+          if (input.value.trim()) names[id]=input.value;
+          else delete names[id];
+          this.change({heater_names:names});
+        };
+        caption.append(input); group.append(caption);
+      }
     }
     const label = el("label",text("sensor")), select = el("select");
     select.add(new Option(text("noSensor"),""));
@@ -863,9 +912,10 @@ class TermaCard extends HTMLElement {
       const badge=el("b",error?t("unconfirmed"):!s || !["heat","off"].includes(s.state)?t("offline") :
         (current===null?"":number(this.h,current,1)+" °C · ")+(enabled?t("on"):t("off")));
       if (enabled || error) badge.className="hot";
+      const custom=typeof this.config.heater_names?.[this.ids[i]]==="string" ? this.config.heater_names[this.ids[i]].trim() : "";
       const name=entityName(this.h,s);
       const duplicate=members.some((other,j)=>i!==j && entityName(this.h,other)===name);
-      row.append(el("span",duplicate || !name ? this.ids[i] : name),badge);return row;
+      row.append(el("span",custom || (duplicate || !name ? this.ids[i] : name)),badge);return row;
     }));
     this.visuals();
   }

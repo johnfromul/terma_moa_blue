@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.25](https://github.com/johnfromul/terma_moa_blue/releases/tag/v1.0.25) - 2026-12-21
+
+### Added
+- Give each selected heater a display name in the thermostat card editor or use the optional `heater_names` map in YAML. The editor field is available in all eight supported languages.
+- Clear a name to restore the default label. Names are saved per card and leave Home Assistant entities, automations and heater groups unchanged.
+
+### Fixed
+- The editor keeps the cursor in the name field when Home Assistant refreshes the configuration or entity list. Typing in a name field no longer opens Home Assistant search.
+
 ## [1.0.24](https://github.com/johnfromul/terma_moa_blue/releases/tag/v1.0.24) - 2026-12-21
 
 ### Added
