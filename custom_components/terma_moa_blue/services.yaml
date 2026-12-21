@@ -1,0 +1,61 @@
+thermostat:
+  name: Terma MOA Blue thermostat
+  description: Control the selected Terma heating elements as one group. Temperatures are in °C.
+  fields:
+    heaters:
+      name: Heating elements
+      description: Choose the Element Temperature entities.
+      required: true
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: climate
+              integration: terma_moa_blue
+    mode:
+      name: Mode
+      required: true
+      default: "off"
+      selector:
+        select:
+          translation_key: thermostat_mode
+          options:
+            - "off"
+            - auto
+            - manual
+            - preset
+            - adjust
+    sensor:
+      name: Room sensor
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: temperature
+    room:
+      name: Room target
+      default: 24
+      selector:
+        number:
+          min: 15
+          max: 30
+          step: 0.5
+          unit_of_measurement: °C
+    element:
+      name: Element target
+      default: 45
+      selector:
+        number:
+          min: 30
+          max: 60
+          step: 1
+          unit_of_measurement: °C
+    hysteresis:
+      name: Hysteresis
+      default: 1
+      selector:
+        number:
+          min: 0.1
+          max: 5
+          step: 0.1
+          unit_of_measurement: °C

@@ -2,18 +2,39 @@
   "config": {
     "step": {
       "bluetooth_confirm": {
-        "description": "Chcete nastavit {name}?"
+        "title": "Spárovat topnou tyč",
+        "description": "Vybraná tyč **{name}** ({address}). Odpojte ji od mobilní aplikace. U nové tyče podržte tlačítko teploty asi 5 sekund, dokud nezačne blikat modrá kontrolka. Potom ihned potvrďte. PIN doplní integrace. U již spárované tyče jen potvrďte."
       },
       "user": {
         "data": {
           "address": "Zařízení"
         },
-        "description": "Vyberte Terma MOA Blue topnou tyč"
+        "description": "Vyberte tyč v dosahu místního Bluetooth adaptéru. Již přidané tyče se nezobrazují.",
+        "title": "Vyberte topnou tyč"
+      },
+      "rescan": {
+        "title": "Vyhledat tyče znovu",
+        "description": "Zatím nevidím žádnou novou tyč. Zkontrolujte napájení tyče a místní Bluetooth adaptér, odpojte mobilní aplikaci a po chvíli potvrďte nové hledání."
       }
     },
     "abort": {
       "already_configured": "Toto zařízení je již nakonfigurováno",
-      "no_devices_found": "Nebyla nalezena žádná zařízení Terma MOA Blue"
+      "local_only": "Novou tyč musí zachytit přímo Bluetooth adaptér serveru s Linuxem. Samotná proxy pro párování nestačí.",
+      "not_supported": "Nejde o podporovanou topnou tyč."
+    },
+    "progress": {
+      "pairing": "Čekám na Bluetooth adaptér, kontroluji párování a čtu stav tyče. Může to trvat přes minutu."
+    },
+    "error": {
+      "local_only": "Novou tyč musí zachytit přímo Bluetooth adaptér serveru s Linuxem. Samotná proxy pro párování nestačí.",
+      "out_of_range": "Tyč už není v dosahu místního adaptéru. Počkejte na další vysílání a zkuste to znovu.",
+      "bluez_unavailable": "Home Assistant nemá přístup ke službě BlueZ nebo k registraci párovacího agenta. Zkontrolujte místní Bluetooth a D-Bus.",
+      "pair_timeout": "Čas pro připojení vypršel. Počkejte na dokončení ostatních povelů a zopakujte párování.",
+      "busy": "Probíhá jiné připojení. Počkejte a zkuste to znovu.",
+      "bond_not_saved": "BlueZ nepotvrdil trvalé uložení párování. Počkejte na odpojení tyče, znovu zapněte párovací režim a potvrďte.",
+      "pair_failed": "Párování se nezdařilo. Odpojte mobilní aplikaci, znovu zapněte párovací režim tyče a potvrďte.",
+      "verify_failed": "Párování je uložené, ale čtení tyče se nezdařilo. Zkontrolujte dosah a potvrďte znovu bez rušení párování.",
+      "unknown": "Nastavení se nepodařilo. Podrobnosti najdete v protokolu Home Assistantu."
     }
   },
   "entity": {
@@ -39,8 +60,114 @@
         "name": "Cílová teplota topné tyče"
       },
       "operating_mode": {
-        "name": "Provozní režim"
+        "name": "Provozní režim",
+        "state": {
+          "OFF_MANUAL": "Ručně vypnuto",
+          "OFF": "Vypnuto",
+          "ON": "Zapnuto",
+          "MANUAL": "Ručně",
+          "ROOM_TEMP_MANUAL": "Pokojová teplota (ručně)",
+          "ELEMENT_TEMP_MANUAL": "Teplota tyče (ručně)",
+          "ROOM_TEMP_SCHEDULE": "Pokojová teplota (podle plánu)",
+          "ELEMENT_TEMP_SCHEDULE": "Teplota tyče (podle plánu)"
+        }
       }
+    }
+  },
+  "services": {
+    "thermostat": {
+      "name": "Termostat Terma MOA Blue",
+      "description": "Ovládá vybrané topné tyče jako jednu skupinu. Teploty se zadávají ve °C.",
+      "fields": {
+        "heaters": {
+          "name": "Topné tyče",
+          "description": "Vyberte entity teploty topné tyče."
+        },
+        "mode": {
+          "name": "Režim"
+        },
+        "sensor": {
+          "name": "Pokojové čidlo",
+          "description": "Vyžaduje se pro automatickou regulaci."
+        },
+        "room": {
+          "name": "Cílová pokojová teplota"
+        },
+        "element": {
+          "name": "Cílová teplota tyčí"
+        },
+        "hysteresis": {
+          "name": "Hystereze",
+          "description": "Auto zapne topení pod cílovou teplotou místnosti sníženou o tuto hodnotu a vypne při dosažení cíle."
+        }
+      }
+    }
+  },
+  "selector": {
+    "thermostat_mode": {
+      "options": {
+        "off": "Vypnout",
+        "auto": "Automaticky",
+        "manual": "Ručně",
+        "preset": "Uložit nastavení bez zapnutí topení",
+        "adjust": "Upravit aktivní termostat"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_request": {
+      "message": "Zkontrolujte nastavení termostatu a rozsah teplot."
+    },
+    "invalid_temperature": {
+      "message": "Neplatná teplota."
+    },
+    "access_denied": {
+      "message": "Nemáte oprávnění ovládat tyče nebo číst údaje čidla."
+    },
+    "starting": {
+      "message": "Home Assistant se spouští. Zkuste to za chvíli."
+    },
+    "group_conflict": {
+      "message": "Je aktivní jiná skupina. Nejprve vypněte původní skupinu."
+    },
+    "active_settings": {
+      "message": "Nastavení změňte v aktivním termostatu."
+    },
+    "check_group": {
+      "message": "Zkontrolujte aktivní skupinu a její čidlo."
+    },
+    "full_group": {
+      "message": "Vypněte celou původní skupinu."
+    },
+    "select_elements": {
+      "message": "Vyberte entity teploty topných tyčí Terma."
+    },
+    "unavailable": {
+      "message": "Některá tyč není dostupná."
+    },
+    "wait_off": {
+      "message": "Počkejte na potvrzení vypnutí."
+    },
+    "select_sensor": {
+      "message": "Vyberte dostupné čidlo teploty."
+    },
+    "changed": {
+      "message": "Během nastavení se změnila tyč. Zkontrolujte výběr."
+    },
+    "not_found": {
+      "message": "Tyč {address} nebyla nalezena."
+    },
+    "connect_failed": {
+      "message": "Nepodařilo se připojit k tyči {address}."
+    },
+    "communication_failed": {
+      "message": "Nepodařilo se načíst stav tyče."
+    },
+    "unsupported_mode": {
+      "message": "Nepodporovaný režim topení."
+    },
+    "unconfirmed": {
+      "message": "Tyč {address} nepotvrdila povel."
     }
   }
 }

@@ -1,3 +1,7 @@
+> **Původní ukázka pro starší instalace.** Od verze 1.0.24 je termostat součástí integrace. Pro novou instalaci použijte [český návod](../QUICKSTART.md). Oba termostaty nesmějí ovládat stejné tyče současně.
+>
+> **Legacy example.** Version 1.0.24 includes a thermostat card. Follow the [current instructions](../INSTALL.md) for new installations. Do not use both controllers on the same heaters.
+
 ![Custom thermostat](thermostat.png)
 
 # Kroky pro přidání mé vlastní karty termostatu pro užití 2 Terma Moa Blue tyčí #  

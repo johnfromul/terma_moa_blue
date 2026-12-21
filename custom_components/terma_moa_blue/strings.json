@@ -2,18 +2,172 @@
   "config": {
     "step": {
       "bluetooth_confirm": {
-        "description": "Do you want to setup {name}?"
+        "title": "Pair heating element",
+        "description": "Selected heater **{name}** ({address}). Disconnect the phone app. For a new heater, hold its temperature button for about 5 seconds until the blue LED flashes, then submit immediately. The integration supplies the PIN. If already paired, just submit."
       },
       "user": {
         "data": {
           "address": "Device"
         },
-        "description": "Select your Terma MOA Blue heating element"
+        "description": "Select a heater within range of the local Bluetooth adapter. Already configured heaters are hidden.",
+        "title": "Select a heating element"
+      },
+      "rescan": {
+        "title": "Search again",
+        "description": "No new heater found yet. Check heater power and the local Bluetooth adapter, disconnect the mobile app, then submit to scan again."
       }
     },
     "abort": {
       "already_configured": "This device is already configured",
-      "no_devices_found": "No Terma MOA Blue devices found"
+      "local_only": "The Linux server's local Bluetooth adapter must see this heater. A proxy alone cannot pair it.",
+      "not_supported": "Not a supported heating element."
+    },
+    "progress": {
+      "pairing": "Waiting for Bluetooth, checking pairing and reading the heater. This may take over a minute."
+    },
+    "error": {
+      "local_only": "The Linux server's local Bluetooth adapter must see this heater. A proxy alone cannot pair it.",
+      "out_of_range": "The heater is no longer visible locally. Wait for another advertisement and retry.",
+      "bluez_unavailable": "Home Assistant cannot reach BlueZ or register an agent. Check local Bluetooth and system D-Bus access.",
+      "pair_timeout": "Connection timed out. Let other commands finish, then retry pairing.",
+      "busy": "Another connection is in progress. Wait and try again.",
+      "bond_not_saved": "BlueZ did not confirm a persistent bond. Wait for the heater to disconnect, enable pairing mode again and retry.",
+      "pair_failed": "Pairing failed. Disconnect the phone app, re-enable pairing mode and submit again.",
+      "verify_failed": "Paired, but the heater could not be read. Check range and submit again without removing the pairing.",
+      "unknown": "Setup failed. Check the Home Assistant log."
+    }
+  },
+  "entity": {
+    "climate": {
+      "room_climate": {
+        "name": "Room Temperature"
+      },
+      "element_climate": {
+        "name": "Element Temperature"
+      }
+    },
+    "sensor": {
+      "current_room_temperature": {
+        "name": "Current Room Temperature"
+      },
+      "target_room_temperature": {
+        "name": "Target Room Temperature"
+      },
+      "current_element_temperature": {
+        "name": "Current Element Temperature"
+      },
+      "target_element_temperature": {
+        "name": "Target Element Temperature"
+      },
+      "operating_mode": {
+        "name": "Operating Mode",
+        "state": {
+          "OFF_MANUAL": "Switched off manually",
+          "OFF": "Off",
+          "ON": "On",
+          "MANUAL": "Manual",
+          "ROOM_TEMP_MANUAL": "Room temperature (manual)",
+          "ELEMENT_TEMP_MANUAL": "Element temperature (manual)",
+          "ROOM_TEMP_SCHEDULE": "Room temperature (schedule)",
+          "ELEMENT_TEMP_SCHEDULE": "Element temperature (schedule)"
+        }
+      }
+    }
+  },
+  "services": {
+    "thermostat": {
+      "name": "Terma MOA Blue thermostat",
+      "description": "Control the selected heating elements as one group. Temperatures are in °C.",
+      "fields": {
+        "heaters": {
+          "name": "Heating elements",
+          "description": "Select the element temperature entities."
+        },
+        "mode": {
+          "name": "Mode"
+        },
+        "sensor": {
+          "name": "Room sensor",
+          "description": "Required for automatic control."
+        },
+        "room": {
+          "name": "Room target"
+        },
+        "element": {
+          "name": "Element target"
+        },
+        "hysteresis": {
+          "name": "Hysteresis",
+          "description": "Auto starts heating below the room target minus this value and stops at the target."
+        }
+      }
+    }
+  },
+  "selector": {
+    "thermostat_mode": {
+      "options": {
+        "off": "Turn off",
+        "auto": "Automatic",
+        "manual": "Manual",
+        "preset": "Save settings without heating",
+        "adjust": "Adjust active thermostat"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_request": {
+      "message": "Check the thermostat settings and temperature limits."
+    },
+    "invalid_temperature": {
+      "message": "Invalid temperature."
+    },
+    "access_denied": {
+      "message": "You do not have permission to control these heaters or read the sensor."
+    },
+    "starting": {
+      "message": "Home Assistant is starting. Try again shortly."
+    },
+    "group_conflict": {
+      "message": "Another group is active. Turn off the original group first."
+    },
+    "active_settings": {
+      "message": "Use the active thermostat to adjust settings."
+    },
+    "check_group": {
+      "message": "Check the active group and its sensor."
+    },
+    "full_group": {
+      "message": "Turn off the entire original group."
+    },
+    "select_elements": {
+      "message": "Select Terma element temperature entities."
+    },
+    "unavailable": {
+      "message": "A heater is unavailable."
+    },
+    "wait_off": {
+      "message": "Wait for power-off confirmation."
+    },
+    "select_sensor": {
+      "message": "Select an available temperature sensor."
+    },
+    "changed": {
+      "message": "A heater changed during setup. Check your selection."
+    },
+    "not_found": {
+      "message": "Heater {address} was not found."
+    },
+    "connect_failed": {
+      "message": "Could not connect to heater {address}."
+    },
+    "communication_failed": {
+      "message": "Could not read the heating element."
+    },
+    "unsupported_mode": {
+      "message": "Unsupported heating mode."
+    },
+    "unconfirmed": {
+      "message": "Heater {address} did not confirm the command."
     }
   }
 }

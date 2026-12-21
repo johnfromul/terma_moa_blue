@@ -1,0 +1,173 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vyberte vykurovaciu tyč",
+        "data": {
+          "address": "Zariadenie"
+        },
+        "description": "Vyberte tyč v dosahu miestneho adaptéra Bluetooth. Pridané tyče sa nezobrazujú."
+      },
+      "bluetooth_confirm": {
+        "title": "Spárovať vykurovaciu tyč",
+        "description": "Vybraná tyč **{name}** ({address}). Odpojte mobilnú aplikáciu. Na novej tyči podržte tlačidlo teploty asi 5 sekúnd, kým nezačne blikať modrá kontrolka. Ihneď potvrďte. Integrácia zadá PIN. Pri už spárovanej tyči stačí potvrdiť."
+      },
+      "rescan": {
+        "title": "Hľadať znova",
+        "description": "Nenašla sa nová tyč. Skontrolujte napájanie a miestny adaptér Bluetooth, odpojte mobilnú aplikáciu a potvrďte nové hľadanie."
+      }
+    },
+    "abort": {
+      "already_configured": "Zariadenie je už nastavené.",
+      "not_supported": "Táto tyč nie je podporovaná.",
+      "local_only": "Tyč musí zachytiť miestny adaptér Bluetooth servera so systémom Linux. Samotná proxy na párovanie nestačí."
+    },
+    "progress": {
+      "pairing": "Čakám na Bluetooth, overujem párovanie a čítam stav tyče. Môže to trvať dlhšie ako minútu."
+    },
+    "error": {
+      "local_only": "Tyč musí zachytiť miestny adaptér Bluetooth servera so systémom Linux. Samotná proxy na párovanie nestačí.",
+      "out_of_range": "Miestny adaptér už tyč nevidí. Počkajte na ďalšie vysielanie a skúste to znova.",
+      "bluez_unavailable": "Home Assistant nemá prístup k BlueZ alebo nemôže zaregistrovať agenta. Skontrolujte miestny Bluetooth a prístup k D-Bus.",
+      "pair_timeout": "Čas na pripojenie vypršal. Počkajte na dokončenie ostatných povelov a skúste párovanie znova.",
+      "busy": "Prebieha iné pripojenie. Počkajte a skúste to znova.",
+      "bond_not_saved": "BlueZ nepotvrdil uloženie párovania. Počkajte na odpojenie tyče a znova aktivujte režim párovania. Potom skúste znova.",
+      "pair_failed": "Párovanie zlyhalo. Odpojte mobilnú aplikáciu, znova aktivujte režim párovania a potvrďte.",
+      "verify_failed": "Párovanie je uložené, ale čítanie zlyhalo. Skontrolujte dosah a potvrďte znova bez zrušenia párovania.",
+      "unknown": "Nastavenie zlyhalo. Skontrolujte denník Home Assistant."
+    }
+  },
+  "entity": {
+    "climate": {
+      "room_climate": {
+        "name": "Izbová teplota"
+      },
+      "element_climate": {
+        "name": "Teplota vykurovacej tyče"
+      }
+    },
+    "sensor": {
+      "current_room_temperature": {
+        "name": "Aktuálna izbová teplota"
+      },
+      "target_room_temperature": {
+        "name": "Cieľová izbová teplota"
+      },
+      "current_element_temperature": {
+        "name": "Aktuálna teplota vykurovacej tyče"
+      },
+      "target_element_temperature": {
+        "name": "Cieľová teplota vykurovacej tyče"
+      },
+      "operating_mode": {
+        "name": "Prevádzkový režim",
+        "state": {
+          "OFF_MANUAL": "Ručne vypnuté",
+          "OFF": "Vypnuté",
+          "ON": "Zapnuté",
+          "MANUAL": "Ručne",
+          "ROOM_TEMP_MANUAL": "Izbová teplota (ručne)",
+          "ELEMENT_TEMP_MANUAL": "Teplota tyče (ručne)",
+          "ROOM_TEMP_SCHEDULE": "Izbová teplota (podľa plánu)",
+          "ELEMENT_TEMP_SCHEDULE": "Teplota tyče (podľa plánu)"
+        }
+      }
+    }
+  },
+  "services": {
+    "thermostat": {
+      "name": "Termostat Terma MOA Blue",
+      "description": "Ovláda vybrané vykurovacie tyče ako jednu skupinu. Teploty sa zadávajú v °C.",
+      "fields": {
+        "heaters": {
+          "name": "Vykurovacie tyče",
+          "description": "Vyberte entity teploty vykurovacej tyče."
+        },
+        "mode": {
+          "name": "Režim"
+        },
+        "sensor": {
+          "name": "Izbový snímač",
+          "description": "Vyžaduje sa na automatickú reguláciu."
+        },
+        "room": {
+          "name": "Cieľová izbová teplota"
+        },
+        "element": {
+          "name": "Cieľová teplota tyčí"
+        },
+        "hysteresis": {
+          "name": "Hysterézia",
+          "description": "Auto zapne kúrenie pod cieľovou izbovou teplotou zníženou o túto hodnotu a vypne pri dosiahnutí cieľa."
+        }
+      }
+    }
+  },
+  "selector": {
+    "thermostat_mode": {
+      "options": {
+        "off": "Vypnúť",
+        "auto": "Automaticky",
+        "manual": "Ručne",
+        "preset": "Uložiť nastavenia bez zapnutia kúrenia",
+        "adjust": "Upraviť aktívny termostat"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_request": {
+      "message": "Skontrolujte nastavenia termostatu a rozsah teplôt."
+    },
+    "invalid_temperature": {
+      "message": "Neplatná teplota."
+    },
+    "access_denied": {
+      "message": "Nemáte oprávnenie ovládať tyče alebo čítať údaje snímača."
+    },
+    "starting": {
+      "message": "Home Assistant sa spúšťa. Skúste to o chvíľu."
+    },
+    "group_conflict": {
+      "message": "Je aktívna iná skupina. Najprv vypnite pôvodnú skupinu."
+    },
+    "active_settings": {
+      "message": "Nastavenia zmeňte v aktívnom termostate."
+    },
+    "check_group": {
+      "message": "Skontrolujte aktívnu skupinu a jej snímač."
+    },
+    "full_group": {
+      "message": "Vypnite celú pôvodnú skupinu."
+    },
+    "select_elements": {
+      "message": "Vyberte entity teploty vykurovacích tyčí Terma."
+    },
+    "unavailable": {
+      "message": "Niektorá tyč nie je dostupná."
+    },
+    "wait_off": {
+      "message": "Počkajte na potvrdenie vypnutia."
+    },
+    "select_sensor": {
+      "message": "Vyberte dostupný snímač teploty."
+    },
+    "changed": {
+      "message": "Počas nastavovania sa zmenila tyč. Skontrolujte výber."
+    },
+    "not_found": {
+      "message": "Tyč {address} sa nenašla."
+    },
+    "connect_failed": {
+      "message": "Nepodarilo sa pripojiť k tyči {address}."
+    },
+    "communication_failed": {
+      "message": "Nepodarilo sa načítať stav tyče."
+    },
+    "unsupported_mode": {
+      "message": "Nepodporovaný režim kúrenia."
+    },
+    "unconfirmed": {
+      "message": "Tyč {address} nepotvrdila povel."
+    }
+  }
+}

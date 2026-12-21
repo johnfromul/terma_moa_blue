@@ -10,7 +10,7 @@ from bleak.backends.device import BLEDevice
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import TermaMoaBlueDevice
+from .api import TermaBLEGate, TermaMoaBlueDevice
 from .const import DOMAIN, UPDATE_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
@@ -19,7 +19,7 @@ _LOGGER = logging.getLogger(__name__)
 class TermaMoaBlueCoordinator(DataUpdateCoordinator[None]):
     """Class to manage fetching Terma MOA Blue data."""
 
-    def __init__(self, hass: HomeAssistant, ble_device: BLEDevice) -> None:
+    def __init__(self, hass: HomeAssistant, ble_device: BLEDevice, gate: TermaBLEGate) -> None:
         """Initialize the coordinator."""
         # Add 0-60s random jitter to interval to prevent update cycles from synchronizing
         jitter = random.randint(0, 60)
@@ -39,16 +39,13 @@ class TermaMoaBlueCoordinator(DataUpdateCoordinator[None]):
             name=DOMAIN,
             update_interval=timedelta(seconds=interval_with_jitter),
         )
-        self.device = TermaMoaBlueDevice(ble_device)
+        self.device = TermaMoaBlueDevice(ble_device, gate)
 
     async def _async_update_data(self) -> None:
         """Fetch data from the device."""
         try:
             await self.device.update()
         except Exception as err:
-            raise UpdateFailed(f"Error communicating with device: {err}") from err
-
-    async def async_shutdown(self) -> None:
-        """Shutdown the coordinator."""
-        # No persistent connection to close
-        pass
+            raise UpdateFailed(
+                translation_domain=DOMAIN, translation_key="communication_failed"
+            ) from err

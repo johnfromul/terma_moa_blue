@@ -1,8 +1,9 @@
 """Climate platform for Terma MOA Blue."""
 from __future__ import annotations
 
-import logging
 from typing import Any
+
+from bleak.exc import BleakError
 
 from homeassistant.components.climate import (
     ClimateEntity,
@@ -12,7 +13,8 @@ from homeassistant.components.climate import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -25,8 +27,7 @@ from .const import (
     OperatingMode,
 )
 from .coordinator import TermaMoaBlueCoordinator
-
-_LOGGER = logging.getLogger(__name__)
+from .thermostat import CONTROL
 
 
 async def async_setup_entry(
@@ -65,12 +66,12 @@ class TermaMoaBlueClimate(CoordinatorEntity[TermaMoaBlueCoordinator], ClimateEnt
         # Set entity attributes
         device_name = coordinator.device.name
         if use_room_temp:
-            self._attr_name = "Room Temperature"
+            self._attr_translation_key = "room_climate"
             self._attr_unique_id = f"{coordinator.device.address}_room_climate"
             self._attr_min_temp = MIN_ROOM_TEMP
             self._attr_max_temp = MAX_ROOM_TEMP
         else:
-            self._attr_name = "Element Temperature"
+            self._attr_translation_key = "element_climate"
             self._attr_unique_id = f"{coordinator.device.address}_element_climate"
             self._attr_min_temp = MIN_ELEMENT_TEMP
             self._attr_max_temp = MAX_ELEMENT_TEMP
@@ -81,6 +82,31 @@ class TermaMoaBlueClimate(CoordinatorEntity[TermaMoaBlueCoordinator], ClimateEnt
             "manufacturer": "Terma",
             "model": "MOA Blue",
         }
+
+    @property
+    def suggested_object_id(self) -> str:
+        """Keep the original ID base even when a heater is paired again."""
+        return "Room Temperature" if self._use_room_temp else "Element Temperature"
+
+    @property
+    def extra_state_attributes(self):
+        if self._use_room_temp or self.hass is None:
+            return None
+        return {"terma_element": True,
+                "terma_thermostat": self.hass.data[CONTROL].status(self.entity_id)}
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        if not self._use_room_temp:
+            controller = self.hass.data[CONTROL]
+            controller.add(self)
+            self.async_on_remove(lambda: controller.remove(self))
+
+    @callback
+    def _handle_coordinator_update(self):
+        if not self._use_room_temp and self.available:
+            self.hass.data[CONTROL].observed_off(self)
+        super()._handle_coordinator_update()
 
     @property
     def current_temperature(self) -> float | None:
@@ -141,29 +167,52 @@ class TermaMoaBlueClimate(CoordinatorEntity[TermaMoaBlueCoordinator], ClimateEnt
         return HVACAction.IDLE
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
-        """Set new target temperature."""
-        temperature = kwargs.get(ATTR_TEMPERATURE)
-        if temperature is None:
-            return
-
-        try:
-            if self._use_room_temp:
-                await self.coordinator.device.set_room_temperature(temperature)
-            else:
-                await self.coordinator.device.set_element_temperature(temperature)
-            await self.coordinator.async_request_refresh()
-        except Exception as err:
-            _LOGGER.error("Failed to set temperature: %s", err)
-            raise
+        """Accept HA's optional hvac_mode in the same BLE session."""
+        if (temperature := kwargs.get(ATTR_TEMPERATURE)) is not None:
+            await self._apply(kwargs.get("hvac_mode"), temperature)
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
-        """Set new target hvac mode."""
+        """Set power without a separate refresh connection."""
+        await self._apply(hvac_mode)
+
+    async def async_thermostat_off(self):
+        await self._apply(HVACMode.OFF, internal=True)
+
+    async def async_thermostat_heat(self, target, still_wanted):
+        """Targets supplied by the built-in controller are always Celsius."""
         try:
-            if hvac_mode == HVACMode.OFF:
-                await self.coordinator.device.turn_off()
-            elif hvac_mode == HVACMode.HEAT:
-                await self.coordinator.device.turn_on(use_room_temp=self._use_room_temp)
-            await self.coordinator.async_request_refresh()
-        except Exception as err:
-            _LOGGER.error("Failed to set HVAC mode: %s", err)
-            raise
+            await self.coordinator.device.apply(
+                room=False, temperature=target, mode=OperatingMode.ON,
+                still_wanted=still_wanted,
+            )
+        finally:
+            self.coordinator.async_update_listeners()
+
+    async def _apply(
+        self, hvac_mode: HVACMode | None, temperature: float | None = None,
+        *, internal: bool = False,
+    ) -> None:
+        modes = {HVACMode.OFF: OperatingMode.OFF, HVACMode.HEAT: OperatingMode.ON}
+        if hvac_mode is not None and hvac_mode not in modes:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="unsupported_mode"
+            )
+        if not internal and hvac_mode == HVACMode.OFF:
+            if self.hass.data[CONTROL].external_stop(self.coordinator):
+                return
+        device = self.coordinator.device
+        try:
+            await device.apply(
+                room=self._use_room_temp,
+                temperature=temperature,
+                mode=modes.get(hvac_mode),
+            )
+        except (BleakError, OSError, EOFError, ValueError) as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="unconfirmed",
+                translation_placeholders={"address": device.address},
+            ) from err
+        finally:
+            # Notify both climate entities and sensors of verified fields, even
+            # if a later step failed. Keep the regular full poll on schedule.
+            self.coordinator.async_update_listeners()

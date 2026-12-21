@@ -1,133 +1,41 @@
-# Quick Start - Terma MOA Blue
+# Terma MOA Blue v Home Assistantu
 
-## 5 Steps to Working Integration
+## Aktualizace stávající instalace
 
-### 1️⃣ Install via HACS (2 minutes)
+1. Vytvořte zálohu Home Assistantu. Před restartem vypněte regulaci a ověřte, že všechny tyče přestaly topit.
+2. V [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=johnfromul&repository=terma_moa_blue&category=integration) vyhledejte **Terma MOA Blue** a aktualizujte integraci. Pokud jste ji instalovali ručně, stáhněte ji přes HACS do stejné instalace HA.
+3. Restartujte Home Assistant Core a obnovte stránku nebo znovu otevřete mobilní aplikaci. Tyče ponechte spárované. ID entit se nemění. Zkontrolujte jen případné šablony, které porovnávají přímo zobrazovaný název.
+4. Jestli už používáte kartu `custom:terma-moa-thermostat`, zůstane vám její nastavení. Starší ukázková karta `custom:koupelna-thermostat-card` se sama nenahradí. Před přechodem na novou kartu pozastavte původní automatizace, které regulují stejné tyče.
+5. Po restartu zkontrolujte stav skupiny. Integrace se pokusí vypnout tyče, které dříve řídila. Regulaci znovu spusťte vědomě.
 
-1. Open HACS in Home Assistant
-2. Three dots → Custom repositories
-3. Enter: `https://github.com/johnfromul/terma_moa_blue`
-4. Category: Integration → Add
-5. Search "Terma MOA Blue" → Download
-6. Restart Home Assistant
+## První instalace a párování
 
-### 2️⃣ Pair Heating Element (30 seconds)
+1. V HACS stáhněte integraci **Terma MOA Blue** a restartujte Home Assistant Core. V HA musí být dostupný místní Bluetooth adaptér systému Linux se službou BlueZ a přístupem k systémové sběrnici D-Bus. Samotná vzdálená Bluetooth proxy k párování nestačí.
+2. V **Nastavení → Zařízení a služby → Přidat integraci** vyberte **Terma MOA Blue**. Můžete také potvrdit automaticky objevenou tyč. Další tyč přidáte z detailu již nainstalované integrace přidáním další položky.
+3. Odpojte mobilní aplikaci výrobce. Vyberte tyč podle názvu a Bluetooth adresy. Pokud ještě není spárovaná, podržte na ní tlačítko teploty přibližně pět sekund, dokud nezačne blikat modrá kontrolka. Ihned potvrďte v HA.
+4. Integrace sama předá PIN vybrané tyči a ověří spojení načtením teplot a provozního režimu. Kontrola může trvat přes minutu. Terminál ani aplikaci nRF nepotřebujete. Již spárovanou tyč stačí v průvodci potvrdit.
 
-**REQUIRED:** Device must be Bluetooth paired before use.
+## Termostat na nástěnce
 
-```bash
-# Open Home Assistant terminal
-bluetoothctl
-scan off
-pair CC:22:37:11:47:6D
-# PIN: 123456
-trust CC:22:37:11:47:6D
-quit
+Integrace načte kartu automaticky. Po obnovení stránky zvolte **Upravit nástěnku → Přidat kartu → Terma MOA Blue · Termostat**. V editoru změňte název, zaškrtněte tyče a případně vyberte pokojové čidlo. Uložení karty topení nespouští. Není třeba kopírovat soubory do `www` ani vytvářet pomocníky nebo automatizace.
 
-# Restart Home Assistant
-ha core restart
-```
+| Ovládání | Funkce |
+| --- | --- |
+| **Vypnout** | Ukončí regulaci a požádá o vypnutí celé skupiny. Ověřte potvrzení u každé tyče. |
+| **Auto** | Vyžaduje pokojové čidlo. Při cíli 24 °C a hysterezi 1 °C zapne pod 23 °C a vypne při dosažení 24 °C. |
+| **Ručně** | Udržuje teplotu tyčí nezávisle na čidle. Nemá časovač. |
+| **Kruhový jezdec** | Mění teplotu tyčí od 30 do 60 °C. Číslo v jezdci ukazuje jejich cíl. Oranžový střed se rozsvítí, když alespoň jedna tyč hlásí zapnuté vytápění. |
+| **− / +** | S čidlem v režimu Auto nebo Vypnuto mění cíl místnosti od 15 do 30 °C po půl stupni. V ručním režimu nebo bez čidla mění cíl tyčí. |
+| **Nastavení** | Upravíte teplotu tyčí a s čidlem také hysterezi od 0,1 do 5 °C. Karta vypočítá hranice zapnutí a vypnutí. |
 
-### 3️⃣ Add to Home Assistant (1 minute)
+![Příklad společného termostatu](docs/thermostat.png)
 
-1. **Settings** → **Devices & Services**
-2. **+ Add Integration**
-3. Search: **Terma MOA Blue**
-4. Select device from list
-5. Done! ✅
+Čtyři tyče můžete ovládat samostatně, společně nebo třeba ve skupinách 3 + 1. Každá skupina může mít vlastní čidlo, teploty a hysterezi. Před změnou skupiny, čidla nebo odebráním karty vypněte původní regulaci. Jedna tyč nemůže být současně ve dvou aktivních skupinách.
 
-### 4️⃣ Verify Functionality (30 seconds)
+Regulace běží na serveru i po zavření aplikace. Integrace vyřizuje požadavky Bluetooth postupně s odstupem alespoň pěti sekund mezi relacemi. Prodlevy už nemusíte přidávat do automatizací. Hodnoty se pravidelně načítají každých pět až šest minut.
 
-Check entities in Developer Tools → States:
-- ✅ `climate.terma_wireless_room`
-- ✅ `climate.terma_wireless_element`
-- ✅ `sensor.terma_wireless_current_room_temperature`
-- ✅ `sensor.terma_wireless_operating_mode`
+Při chybě čidla nebo údaji starším než 30 minut se Auto pokusí skupinu vypnout. Po obnovení měření znovu zvolte Auto. **Pokud se vypnutí nepotvrdí, zkontrolujte tyče přímo.** Při výpadku Bluetooth nebo HA může topení zůstat zapnuté.
 
-### 5️⃣ First Test (30 seconds)
+Karta i editor podporují osm jazyků. Při odlišných jazycích serveru a profilu používají angličtinu. Jazyk systémových dialogů řídí HA.
 
-Developer Tools → Services:
-```yaml
-service: climate.set_hvac_mode
-target:
-  entity_id: climate.terma_wireless_element
-data:
-  hvac_mode: heat
-```
-
-Click **Call Service** - heating element should start heating! 🔥
-
-Check power meter: should show ~600W when heating.
-
-## Basic Lovelace Card (copy & paste)
-
-```yaml
-type: thermostat
-entity: climate.terma_wireless_element
-```
-
-## First Automation
-
-Morning heating at 6:00 AM:
-
-```yaml
-automation:
-  - alias: "Bathroom Heating - Morning"
-    trigger:
-      - platform: time
-        at: "06:00:00"
-    action:
-      - service: climate.set_hvac_mode
-        target:
-          entity_id: climate.terma_wireless_element
-        data:
-          hvac_mode: heat
-      - service: climate.set_temperature
-        target:
-          entity_id: climate.terma_wireless_element
-        data:
-          temperature: 55
-      - delay:
-          minutes: 45
-      - service: climate.set_hvac_mode
-        target:
-          entity_id: climate.terma_wireless_element
-        data:
-          hvac_mode: "off"
-```
-
-## Troubleshooting - Quick Tips
-
-### ❌ "No devices found"
-→ Heating element not in pairing mode - press button 5s until blue LED blinks
-
-### ❌ "Unable to connect" or "ATT error 0x0e"
-→ Device not paired. Pair via `bluetoothctl` (see step 2)
-
-### ❌ "failed to discover services"
-→ Device requires Bluetooth pairing with PIN 123456
-
-### ❌ Integration not showing
-→ Clear browser cache (Ctrl+F5), restart HA
-
-### ❌ "Already configured"  
-→ Remove old integration in Devices & Services
-
-### ❌ Device won't heat (0.4W power consumption)
-→ Update to v1.0.13+ which uses correct operating modes (0x21 ON, 0x20 OFF)
-
-## Next Steps
-
-📚 **Full documentation:** [README.md](README.md)  
-🛠️ **Installation guide:** [INSTALL.md](INSTALL.md)  
-💡 **Usage examples:** [EXAMPLES.md](EXAMPLES.md)  
-
-## Need Help?
-
-🐛 [Report an issue](https://github.com/johnfromul/terma_moa_blue/issues)  
-💬 [Forum discussion](https://community.home-assistant.io/)
-
----
-
-**Total installation time: ~10 minutes** ⏱️
-(includes Bluetooth pairing)
+[Ukázky akcí a konfigurace](EXAMPLES.md) · [Řešení problémů s párováním](PAIRING_GUIDE.md) · [Přehled změn](CHANGELOG.md)

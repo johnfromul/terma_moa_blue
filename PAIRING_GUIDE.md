@@ -1,147 +1,29 @@
-# Bluetooth Pairing Guide for Terma MOA Blue
+# Pair from the integration page
 
-## ⚠️ IMPORTANT: Devices REQUIRE Bluetooth Pairing!
+[Český návod](QUICKSTART.md) · [Installation](INSTALL.md)
 
-Terma MOA Blue heating elements require **Bluetooth pairing with PIN code 123456** BEFORE use in Home Assistant.
+## Add one heater at a time
 
-## Step-by-Step Pairing Process
+1. Power the heater and disconnect the manufacturer's app. In Home Assistant, open **Settings → Devices & services → Add integration → Terma MOA Blue**. If the integration is already configured, open it and add an entry. You can also confirm a discovered heater.
+2. Select the heater by name and Bluetooth address. Only locally visible, unconfigured heaters appear. Use **Search again** if needed.
+3. For an unpaired heater, hold its temperature button for about five seconds until the blue LED flashes, then immediately confirm the dialog. For an existing pairing, just confirm.
+4. Wait for the wizard to finish. It may take over a minute. Repeat for the next heater.
 
-### 1. Pair Heating Elements Manually in Home Assistant
+## What happens during setup
 
-```bash
-# Connect to Home Assistant terminal (SSH or Terminal & SSH addon)
+Home Assistant listens for local Bluetooth advertisements. When you confirm a heater, the integration checks its BlueZ pairing state. For a new bond it registers a temporary agent on the same D-Bus connection that initiates pairing. The agent answers the PIN or passkey request for the selected device only. It does not replace the system default agent or change the device's Trusted flag.
 
-# Start bluetoothctl
-bluetoothctl
+The wizard checks Paired and, where available, Bonded. It then reads the room and element temperatures and operating mode before saving the entry. Setup does not issue a heating command. No manual PIN entry, terminal or phone pairing app is required.
 
-# Turn on Bluetooth and disable scanning (to stop log spam)
-power on
-scan off
-```
+## If setup stops
 
-You should see something like:
-```
-[bluetooth]# 
-```
+| Symptom | Next step |
+| --- | --- |
+| The list is empty | Check power, disconnect other clients and try again. Configured devices are hidden. |
+| Only a proxy sees the heater | Bring the heater within range of the local Linux adapter. Check USB passthrough for a VM. |
+| BlueZ is unavailable | Check that HA can reach the system D-Bus and register a pairing agent. |
+| Pairing times out or the adapter is busy | Wait for other requests to finish. Restart pairing mode and confirm promptly. |
+| Bond could not be saved | Wait for disconnection and repeat pairing. |
+| Paired but verification failed | Improve reception and retry the read without removing the pairing. |
 
-### 2. Pair First Device
-
-```bash
-# Pair FIRST heating element (replace with your MAC address)
-pair CC:22:37:11:48:0D
-```
-
-When prompted for PIN, enter: **123456**
-
-```bash
-# After successful pairing:
-trust CC:22:37:11:48:0D
-```
-
-### 3. Pair Second Device (if you have multiple)
-
-```bash
-# Pair SECOND heating element
-pair CC:22:37:11:47:6D
-
-# Enter PIN: 123456
-
-trust CC:22:37:11:47:6D
-```
-
-### 4. Verify Pairing
-
-```bash
-# List paired devices
-paired-devices
-
-# You should see something like:
-# Device CC:22:37:11:48:0D Terma Wireless
-# Device CC:22:37:11:47:6D balkon
-
-# Exit bluetoothctl
-quit
-```
-
-### 5. Restart Home Assistant
-
-```bash
-ha core restart
-```
-
-## Add Integration
-
-1. Settings → Devices & Services
-2. + Add Integration
-3. Search "Terma MOA Blue"
-4. Select heating element from list
-
-## Repeat for Each Device
-
-If you have multiple heating elements, add each as a separate integration.
-
----
-
-## Notes
-
-- v1.0.9+ includes automatic `client.pair()`, but manual pairing is still recommended for reliability
-- PIN code is always **123456**
-- Devices must NOT be in pairing mode for terminal pairing (blue LED blinking)
-- After pairing, devices are "trusted" and will work without pairing mode
-
-## Troubleshooting
-
-### Pairing Fails
-
-```bash
-# Remove old pairing
-bluetoothctl
-remove CC:22:37:11:48:0D
-quit
-
-# Restart Bluetooth service
-sudo systemctl restart bluetooth
-
-# Try pairing again
-bluetoothctl
-pair CC:22:37:11:48:0D
-# PIN: 123456
-trust CC:22:37:11:48:0D
-quit
-```
-
-### Device Not Responding
-
-1. Disconnect from power for 30 seconds
-2. Reconnect
-3. Wait 1 minute
-4. Try pairing again
-
-### "ATT error: 0x0e (Unlikely Error)"
-
-This means the device is not paired. Follow the pairing steps above.
-
-### "failed to discover services, device disconnected"
-
-This also means the device requires pairing. Complete the pairing process first.
-
-## Why Is Pairing Required?
-
-Terma MOA Blue devices use **Bluetooth security** that requires authentication before allowing access to GATT characteristics. Without pairing:
-
-- Connection succeeds initially
-- But reading/writing characteristics fails
-- Device immediately disconnects
-
-The mobile app handles this pairing automatically on first use. For Home Assistant, we need to pair manually via `bluetoothctl`.
-
-## Alternative: Pairing Mode
-
-Some users report success by putting the device in pairing mode (blue LED blinking for 30 seconds) during the terminal pairing process. To do this:
-
-1. Start the `bluetoothctl pair` command
-2. While it's attempting to pair, press and hold the button on the heating element for 5 seconds
-3. Blue LED should start blinking
-4. Enter PIN when prompted
-
-However, manual pairing without pairing mode is generally more reliable.
+For a normal update, leave the existing entries and Bluetooth bonds in place. The former terminal procedure is no longer part of setup.

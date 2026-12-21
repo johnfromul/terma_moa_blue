@@ -33,7 +33,7 @@ class TermaMoaBlueSensorEntityDescription(SensorEntityDescription):
 SENSORS: tuple[TermaMoaBlueSensorEntityDescription, ...] = (
     TermaMoaBlueSensorEntityDescription(
         key="current_room_temperature",
-        name="Current Room Temperature",
+        translation_key="current_room_temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -41,7 +41,7 @@ SENSORS: tuple[TermaMoaBlueSensorEntityDescription, ...] = (
     ),
     TermaMoaBlueSensorEntityDescription(
         key="target_room_temperature",
-        name="Target Room Temperature",
+        translation_key="target_room_temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -49,7 +49,7 @@ SENSORS: tuple[TermaMoaBlueSensorEntityDescription, ...] = (
     ),
     TermaMoaBlueSensorEntityDescription(
         key="current_element_temperature",
-        name="Current Element Temperature",
+        translation_key="current_element_temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -57,7 +57,7 @@ SENSORS: tuple[TermaMoaBlueSensorEntityDescription, ...] = (
     ),
     TermaMoaBlueSensorEntityDescription(
         key="target_element_temperature",
-        name="Target Element Temperature",
+        translation_key="target_element_temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -65,9 +65,11 @@ SENSORS: tuple[TermaMoaBlueSensorEntityDescription, ...] = (
     ),
     TermaMoaBlueSensorEntityDescription(
         key="operating_mode",
-        name="Operating Mode",
+        translation_key="operating_mode",
         icon="mdi:cog",
-        value_fn=lambda coord: coord.device.mode.name if coord.device.mode else None,
+        device_class=SensorDeviceClass.ENUM,
+        options=[mode.name for mode in OperatingMode],
+        value_fn=lambda coord: coord.device.mode.name if coord.device.mode is not None else None,
     ),
 )
 
@@ -107,6 +109,11 @@ class TermaMoaBlueSensor(CoordinatorEntity[TermaMoaBlueCoordinator], SensorEntit
             "manufacturer": "Terma",
             "model": "MOA Blue",
         }
+
+    @property
+    def suggested_object_id(self) -> str:
+        """Use the original English ID base independently of the HA language."""
+        return self.entity_description.key.replace("_", " ").title()
 
     @property
     def native_value(self) -> float | str | None:

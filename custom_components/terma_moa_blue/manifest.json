@@ -4,16 +4,36 @@
   "bluetooth": [
     {
       "local_name": "MOA Blue*"
+    },
+    {
+      "local_name": "Terma Wireless*"
+    },
+    {
+      "local_name": "Terma MOA*"
+    },
+    {
+      "service_uuid": "d97352b0-d19e-11e2-9e96-0800200c9a66"
     }
   ],
-  "codeowners": ["@johnfromul"],
+  "codeowners": [
+    "@johnfromul"
+  ],
   "config_flow": true,
-  "dependencies": ["bluetooth"],
+  "dependencies": [
+    "bluetooth",
+    "frontend"
+  ],
   "documentation": "https://github.com/johnfromul/terma_moa_blue",
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/johnfromul/terma_moa_blue/issues",
-  "loggers": ["custom_components.terma_moa_blue"],
-  "requirements": ["bleak>=0.21.0", "bleak-retry-connector>=3.1.0"],
-  "version": "1.0.21"
+  "loggers": [
+    "custom_components.terma_moa_blue"
+  ],
+  "requirements": [
+    "bleak>=0.21.0",
+    "bleak-retry-connector>=3.1.0",
+    "dbus-fast>=2.0.0"
+  ],
+  "version": "1.0.24"
 }

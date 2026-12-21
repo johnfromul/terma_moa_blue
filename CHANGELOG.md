@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.24](https://github.com/johnfromul/terma_moa_blue/releases/tag/v1.0.24) - 2026-12-21
+
+### Added
+- Pair from the integration page or a discovery notification. A temporary BlueZ agent supplies the PIN for the selected heater. The wizard checks the bond and reads the device before setup completes.
+- Register the thermostat card automatically and configure it with a visual editor. Control single heaters or groups, with an optional room sensor, adjustable hysteresis and saved group settings.
+- Run room control on the HA server. Expose the `terma_moa_blue.thermostat` action for scripts and schedules.
+- Provide English, Czech, Slovak, Polish, German, French, Italian and Spanish translations for setup, entities, actions, errors and the card.
+
+### Changed
+- Serialize Terma Bluetooth sessions with a five-second minimum gap. Verify writes by readback and retry failed connections or reads once without replaying a started write.
+- Keep existing heater IDs and raw sensor states. The standalone panel remains a legacy example. See the [upgrade notes](INSTALL.md#upgrade-without-losing-automations).
+- Center the editable card title and fade in a warm dial background when a heater reports heat mode.
+
+### Fixed
+- Dragging the dial on touchscreens no longer scrolls the dashboard. The card sends the selected temperature after the gesture.
+- Report unconfirmed commands per heater. Request shutdown on a missing or stale Auto sensor and after restarting with previously managed heaters.
+
 ## [1.0.14] - 2025-01-26
 
 ### Fixed
@@ -127,13 +144,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned Features
-- Support for multiple heating elements simultaneously
 - Schedule support
 - Boost mode with timer
 - Energy consumption statistics
 - Automatic eco modes
 - Open window detection
-- Integration with third-party temperature sensors
 - Push notifications on state changes
 
 ---

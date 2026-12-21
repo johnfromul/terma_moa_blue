@@ -1,0 +1,173 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Heizstab auswählen",
+        "data": {
+          "address": "Gerät"
+        },
+        "description": "Wähle einen Heizstab in Reichweite des lokalen Bluetooth-Adapters. Bereits eingerichtete Heizstäbe sind ausgeblendet."
+      },
+      "bluetooth_confirm": {
+        "title": "Heizstab koppeln",
+        "description": "Ausgewählter Heizstab **{name}** ({address}). Trenne die Verbindung zur Handy-App. Halte bei einem neuen Heizstab die Temperaturtaste etwa 5 Sekunden gedrückt, bis die blaue LED blinkt. Bestätige sofort. Die Integration gibt die PIN ein. Bei einem bereits gekoppelten Heizstab genügt die Bestätigung."
+      },
+      "rescan": {
+        "title": "Erneut suchen",
+        "description": "Kein neuer Heizstab gefunden. Prüfe Stromversorgung und lokalen Bluetooth-Adapter, trenne die Handy-App und bestätige die erneute Suche."
+      }
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist bereits eingerichtet.",
+      "not_supported": "Dieser Heizstab wird nicht unterstützt.",
+      "local_only": "Der lokale Bluetooth-Adapter des Linux-Servers muss den Heizstab erkennen. Ein Proxy allein reicht zum Koppeln nicht aus."
+    },
+    "progress": {
+      "pairing": "Warte auf Bluetooth, prüfe die Kopplung und lese den Heizstab aus. Dies kann länger als eine Minute dauern."
+    },
+    "error": {
+      "local_only": "Der lokale Bluetooth-Adapter des Linux-Servers muss den Heizstab erkennen. Ein Proxy allein reicht zum Koppeln nicht aus.",
+      "out_of_range": "Der Heizstab ist lokal nicht mehr sichtbar. Warte auf das nächste Signal und versuche es erneut.",
+      "bluez_unavailable": "Home Assistant kann BlueZ nicht erreichen oder keinen Agenten registrieren. Prüfe lokales Bluetooth und den Zugriff auf D-Bus.",
+      "pair_timeout": "Zeitüberschreitung beim Verbinden. Warte, bis andere Befehle abgeschlossen sind, und kopple erneut.",
+      "busy": "Ein anderer Verbindungsaufbau läuft. Warte und versuche es erneut.",
+      "bond_not_saved": "BlueZ hat die dauerhafte Kopplung nicht bestätigt. Warte, bis die Verbindung getrennt ist, aktiviere den Kopplungsmodus erneut und versuche es noch einmal.",
+      "pair_failed": "Kopplung fehlgeschlagen. Trenne die Handy-App, aktiviere den Kopplungsmodus erneut und bestätige.",
+      "verify_failed": "Gekoppelt, aber Auslesen fehlgeschlagen. Prüfe die Reichweite und bestätige erneut, ohne die Kopplung zu löschen.",
+      "unknown": "Einrichtung fehlgeschlagen. Prüfe das Home Assistant-Protokoll."
+    }
+  },
+  "entity": {
+    "climate": {
+      "room_climate": {
+        "name": "Raumtemperatur"
+      },
+      "element_climate": {
+        "name": "Heizstabtemperatur"
+      }
+    },
+    "sensor": {
+      "current_room_temperature": {
+        "name": "Aktuelle Raumtemperatur"
+      },
+      "target_room_temperature": {
+        "name": "Raumsolltemperatur"
+      },
+      "current_element_temperature": {
+        "name": "Aktuelle Heizstabtemperatur"
+      },
+      "target_element_temperature": {
+        "name": "Solltemperatur des Heizstabs"
+      },
+      "operating_mode": {
+        "name": "Betriebsart",
+        "state": {
+          "OFF_MANUAL": "Manuell ausgeschaltet",
+          "OFF": "Aus",
+          "ON": "Ein",
+          "MANUAL": "Manuell",
+          "ROOM_TEMP_MANUAL": "Raumtemperatur (manuell)",
+          "ELEMENT_TEMP_MANUAL": "Heizstabtemperatur (manuell)",
+          "ROOM_TEMP_SCHEDULE": "Raumtemperatur (Zeitplan)",
+          "ELEMENT_TEMP_SCHEDULE": "Heizstabtemperatur (Zeitplan)"
+        }
+      }
+    }
+  },
+  "services": {
+    "thermostat": {
+      "name": "Terma MOA Blue Thermostat",
+      "description": "Steuert die ausgewählten Heizstäbe als Gruppe. Temperaturen in °C angeben.",
+      "fields": {
+        "heaters": {
+          "name": "Heizstäbe",
+          "description": "Wähle die Entitäten für die Heizstabtemperatur aus."
+        },
+        "mode": {
+          "name": "Modus"
+        },
+        "sensor": {
+          "name": "Raumsensor",
+          "description": "Für die automatische Regelung erforderlich."
+        },
+        "room": {
+          "name": "Raumsolltemperatur"
+        },
+        "element": {
+          "name": "Solltemperatur der Heizstäbe"
+        },
+        "hysteresis": {
+          "name": "Hysterese",
+          "description": "Auto heizt, wenn die Raumtemperatur um mehr als diesen Wert unter dem Sollwert liegt, und schaltet beim Sollwert ab."
+        }
+      }
+    }
+  },
+  "selector": {
+    "thermostat_mode": {
+      "options": {
+        "off": "Ausschalten",
+        "auto": "Automatisch",
+        "manual": "Manuell",
+        "preset": "Einstellungen ohne Heizbeginn speichern",
+        "adjust": "Aktiven Thermostat anpassen"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_request": {
+      "message": "Prüfe die Thermostateinstellungen und Temperaturgrenzen."
+    },
+    "invalid_temperature": {
+      "message": "Ungültige Temperatur."
+    },
+    "access_denied": {
+      "message": "Keine Berechtigung zur Steuerung der Heizstäbe oder zum Auslesen des Sensors."
+    },
+    "starting": {
+      "message": "Home Assistant startet gerade. Versuche es gleich erneut."
+    },
+    "group_conflict": {
+      "message": "Eine andere Gruppe ist aktiv. Schalte zuerst die ursprüngliche Gruppe aus."
+    },
+    "active_settings": {
+      "message": "Ändere die Einstellungen am aktiven Thermostat."
+    },
+    "check_group": {
+      "message": "Prüfe die aktive Gruppe und ihren Sensor."
+    },
+    "full_group": {
+      "message": "Schalte die gesamte ursprüngliche Gruppe aus."
+    },
+    "select_elements": {
+      "message": "Wähle die Entitäten für die Temperatur der Terma-Heizstäbe."
+    },
+    "unavailable": {
+      "message": "Ein Heizstab ist nicht erreichbar."
+    },
+    "wait_off": {
+      "message": "Warte auf die Bestätigung der Abschaltung."
+    },
+    "select_sensor": {
+      "message": "Wähle einen verfügbaren Temperatursensor."
+    },
+    "changed": {
+      "message": "Während der Einrichtung hat sich ein Heizstab geändert. Prüfe die Auswahl."
+    },
+    "not_found": {
+      "message": "Heizstab {address} wurde nicht gefunden."
+    },
+    "connect_failed": {
+      "message": "Verbindung zum Heizstab {address} fehlgeschlagen."
+    },
+    "communication_failed": {
+      "message": "Heizstab konnte nicht ausgelesen werden."
+    },
+    "unsupported_mode": {
+      "message": "Nicht unterstützter Heizmodus."
+    },
+    "unconfirmed": {
+      "message": "Heizstab {address} hat den Befehl nicht bestätigt."
+    }
+  }
+}

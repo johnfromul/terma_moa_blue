@@ -1,4 +1,55 @@
-# Lovelace Configuration Examples
+# Dashboard and automation examples
+
+Use the actual entity IDs from **Settings → Devices & services → Terma MOA Blue**. Select **Element Temperature** climate entities for the bundled thermostat. The optional sensor must report a temperature in °C or °F. The card displays and accepts targets in °C.
+
+## One thermostat for two heaters
+
+The card editor creates this configuration for you. The equivalent YAML is shown below.
+
+```yaml
+type: custom:terma-moa-thermostat
+name: Bathroom
+heaters:
+  - climate.left_element_temperature
+  - climate.right_element_temperature
+sensor: sensor.bathroom_temperature
+```
+
+For separate thermostats, add one card per heater with its own name. Omit the sensor for manual control only. Keep active groups disjoint.
+
+## Start automatic room control
+
+Use this action in a schedule or script. It starts heating below 23 °C and stops at 24 °C. Both heaters use a 45 °C element target when heating is requested.
+
+```yaml
+action: terma_moa_blue.thermostat
+data:
+  heaters:
+    - climate.left_element_temperature
+    - climate.right_element_temperature
+  mode: auto
+  sensor: sensor.bathroom_temperature
+  room: 24
+  element: 45
+  hysteresis: 1
+```
+
+## Stop the whole group
+
+```yaml
+action: terma_moa_blue.thermostat
+data:
+  heaters:
+    - climate.left_element_temperature
+    - climate.right_element_temperature
+  mode: "off"
+```
+
+The action queues the request. Check the card for each heater's confirmation. Use `manual` to maintain the element target without a room sensor, `preset` to save targets while off, and `adjust` to update an active group with the same members and sensor. Include all desired settings when adjusting a group. Values omitted from an action use the service defaults.
+
+## Other dashboard layouts
+
+The following examples use standard climate controls and optional third-party cards. Replace sample IDs, helpers and scripts with your own. Use direct heating automations only when the bundled controller is off for those heaters.
 
 ## Basic Thermostat Card
 

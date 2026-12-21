@@ -1,0 +1,173 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sélectionner une résistance",
+        "data": {
+          "address": "Appareil"
+        },
+        "description": "Choisissez une résistance à portée de l’adaptateur Bluetooth local. Les résistances déjà configurées sont masquées."
+      },
+      "bluetooth_confirm": {
+        "title": "Associer la résistance",
+        "description": "Résistance sélectionnée **{name}** ({address}). Déconnectez l’application mobile. Pour une nouvelle résistance, maintenez le bouton de température enfoncé environ 5 secondes jusqu’au clignotement du voyant bleu. Validez aussitôt. L’intégration fournit le code PIN. Si la résistance est déjà associée, il suffit de valider."
+      },
+      "rescan": {
+        "title": "Relancer la recherche",
+        "description": "Aucune nouvelle résistance détectée. Vérifiez l’alimentation et l’adaptateur Bluetooth local, déconnectez l’application mobile et validez pour relancer la recherche."
+      }
+    },
+    "abort": {
+      "already_configured": "Cet appareil est déjà configuré.",
+      "not_supported": "Cette résistance n’est pas prise en charge.",
+      "local_only": "L’adaptateur Bluetooth local du serveur Linux doit détecter la résistance. Un proxy seul ne suffit pas pour l’association."
+    },
+    "progress": {
+      "pairing": "Attente du Bluetooth, vérification de l’association et lecture de la résistance. Cela peut prendre plus d’une minute."
+    },
+    "error": {
+      "local_only": "L’adaptateur Bluetooth local du serveur Linux doit détecter la résistance. Un proxy seul ne suffit pas pour l’association.",
+      "out_of_range": "La résistance n’est plus détectée localement. Attendez le prochain signal et réessayez.",
+      "bluez_unavailable": "Home Assistant ne peut pas accéder à BlueZ ou enregistrer un agent. Vérifiez le Bluetooth local et l’accès à D-Bus.",
+      "pair_timeout": "Délai de connexion dépassé. Attendez la fin des autres commandes et relancez l’association.",
+      "busy": "Une autre connexion est en cours. Patientez et réessayez.",
+      "bond_not_saved": "BlueZ n’a pas confirmé l’enregistrement de l’association. Attendez la déconnexion de la résistance, réactivez le mode d’association et réessayez.",
+      "pair_failed": "Échec de l’association. Déconnectez l’application mobile, réactivez le mode d’association et validez.",
+      "verify_failed": "Association enregistrée, mais lecture impossible. Vérifiez la portée et validez à nouveau sans supprimer l’association.",
+      "unknown": "Échec de la configuration. Consultez le journal de Home Assistant."
+    }
+  },
+  "entity": {
+    "climate": {
+      "room_climate": {
+        "name": "Température ambiante"
+      },
+      "element_climate": {
+        "name": "Température de la résistance"
+      }
+    },
+    "sensor": {
+      "current_room_temperature": {
+        "name": "Température ambiante actuelle"
+      },
+      "target_room_temperature": {
+        "name": "Température ambiante de consigne"
+      },
+      "current_element_temperature": {
+        "name": "Température actuelle de la résistance"
+      },
+      "target_element_temperature": {
+        "name": "Température de consigne de la résistance"
+      },
+      "operating_mode": {
+        "name": "Mode de fonctionnement",
+        "state": {
+          "OFF_MANUAL": "Arrêt manuel",
+          "OFF": "Arrêt",
+          "ON": "Marche",
+          "MANUAL": "Manuel",
+          "ROOM_TEMP_MANUAL": "Température ambiante (manuel)",
+          "ELEMENT_TEMP_MANUAL": "Température de la résistance (manuel)",
+          "ROOM_TEMP_SCHEDULE": "Température ambiante (programme)",
+          "ELEMENT_TEMP_SCHEDULE": "Température de la résistance (programme)"
+        }
+      }
+    }
+  },
+  "services": {
+    "thermostat": {
+      "name": "Thermostat Terma MOA Blue",
+      "description": "Pilote les résistances sélectionnées en groupe. Indiquez les températures en °C.",
+      "fields": {
+        "heaters": {
+          "name": "Résistances",
+          "description": "Sélectionnez les entités de température des résistances."
+        },
+        "mode": {
+          "name": "Mode"
+        },
+        "sensor": {
+          "name": "Sonde d’ambiance",
+          "description": "Nécessaire pour la régulation automatique."
+        },
+        "room": {
+          "name": "Consigne ambiante"
+        },
+        "element": {
+          "name": "Consigne des résistances"
+        },
+        "hysteresis": {
+          "name": "Hystérésis",
+          "description": "Le mode Auto démarre sous la consigne ambiante diminuée de cette valeur et s’arrête à la consigne."
+        }
+      }
+    }
+  },
+  "selector": {
+    "thermostat_mode": {
+      "options": {
+        "off": "Arrêter",
+        "auto": "Automatique",
+        "manual": "Manuel",
+        "preset": "Enregistrer les réglages sans chauffer",
+        "adjust": "Régler le thermostat actif"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_request": {
+      "message": "Vérifiez les réglages du thermostat et les limites de température."
+    },
+    "invalid_temperature": {
+      "message": "Température incorrecte."
+    },
+    "access_denied": {
+      "message": "Vous n’avez pas accès aux commandes des résistances ou à la sonde."
+    },
+    "starting": {
+      "message": "Home Assistant démarre. Réessayez dans un instant."
+    },
+    "group_conflict": {
+      "message": "Un autre groupe est actif. Désactivez d’abord le groupe initial."
+    },
+    "active_settings": {
+      "message": "Modifiez les réglages sur le thermostat actif."
+    },
+    "check_group": {
+      "message": "Vérifiez le groupe actif et sa sonde."
+    },
+    "full_group": {
+      "message": "Désactivez tout le groupe initial."
+    },
+    "select_elements": {
+      "message": "Sélectionnez les entités de température des résistances Terma."
+    },
+    "unavailable": {
+      "message": "Une résistance est indisponible."
+    },
+    "wait_off": {
+      "message": "Attendez la confirmation de l’arrêt."
+    },
+    "select_sensor": {
+      "message": "Sélectionnez une sonde de température disponible."
+    },
+    "changed": {
+      "message": "Une résistance a changé pendant la configuration. Vérifiez la sélection."
+    },
+    "not_found": {
+      "message": "Résistance {address} introuvable."
+    },
+    "connect_failed": {
+      "message": "Connexion impossible à la résistance {address}."
+    },
+    "communication_failed": {
+      "message": "Lecture de la résistance impossible."
+    },
+    "unsupported_mode": {
+      "message": "Mode de chauffage non pris en charge."
+    },
+    "unconfirmed": {
+      "message": "La résistance {address} n’a pas confirmé la commande."
+    }
+  }
+}

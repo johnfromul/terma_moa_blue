@@ -1,0 +1,173 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wybierz grzałkę",
+        "data": {
+          "address": "Urządzenie"
+        },
+        "description": "Wybierz grzałkę w zasięgu lokalnego adaptera Bluetooth. Dodane grzałki są ukryte."
+      },
+      "bluetooth_confirm": {
+        "title": "Sparuj grzałkę",
+        "description": "Wybrana grzałka **{name}** ({address}). Rozłącz aplikację mobilną. Na nowej grzałce przytrzymaj przycisk temperatury przez około 5 sekund, aż niebieska dioda zacznie migać. Od razu zatwierdź. Integracja poda PIN. Jeśli grzałka jest już sparowana, wystarczy zatwierdzić."
+      },
+      "rescan": {
+        "title": "Wyszukaj ponownie",
+        "description": "Nie znaleziono nowej grzałki. Sprawdź zasilanie i lokalny adapter Bluetooth, rozłącz aplikację mobilną i potwierdź ponowne wyszukiwanie."
+      }
+    },
+    "abort": {
+      "already_configured": "Urządzenie jest już skonfigurowane.",
+      "not_supported": "Ta grzałka nie jest obsługiwana.",
+      "local_only": "Lokalny adapter Bluetooth serwera z systemem Linux musi wykryć grzałkę. Sam serwer proxy nie wystarczy do parowania."
+    },
+    "progress": {
+      "pairing": "Oczekiwanie na Bluetooth, sprawdzanie parowania i odczyt stanu grzałki. Może to potrwać ponad minutę."
+    },
+    "error": {
+      "local_only": "Lokalny adapter Bluetooth serwera z systemem Linux musi wykryć grzałkę. Sam serwer proxy nie wystarczy do parowania.",
+      "out_of_range": "Grzałka zniknęła z zasięgu lokalnego adaptera. Poczekaj na kolejny sygnał i spróbuj ponownie.",
+      "bluez_unavailable": "Home Assistant nie ma dostępu do BlueZ lub nie może zarejestrować agenta. Sprawdź lokalny Bluetooth i dostęp do D-Bus.",
+      "pair_timeout": "Upłynął limit czasu połączenia. Poczekaj na zakończenie innych poleceń i ponów parowanie.",
+      "busy": "Trwa nawiązywanie innego połączenia. Poczekaj i spróbuj ponownie.",
+      "bond_not_saved": "BlueZ nie potwierdził zapisania parowania. Poczekaj na rozłączenie grzałki, włącz ponownie tryb parowania i spróbuj jeszcze raz.",
+      "pair_failed": "Parowanie nie powiodło się. Rozłącz aplikację mobilną, ponownie włącz tryb parowania i zatwierdź.",
+      "verify_failed": "Zapisano parowanie, ale odczyt się nie powiódł. Sprawdź zasięg i zatwierdź ponownie bez usuwania parowania.",
+      "unknown": "Konfiguracja nie powiodła się. Sprawdź dziennik Home Assistant."
+    }
+  },
+  "entity": {
+    "climate": {
+      "room_climate": {
+        "name": "Temperatura pomieszczenia"
+      },
+      "element_climate": {
+        "name": "Temperatura grzałki"
+      }
+    },
+    "sensor": {
+      "current_room_temperature": {
+        "name": "Aktualna temperatura pomieszczenia"
+      },
+      "target_room_temperature": {
+        "name": "Docelowa temperatura pomieszczenia"
+      },
+      "current_element_temperature": {
+        "name": "Aktualna temperatura grzałki"
+      },
+      "target_element_temperature": {
+        "name": "Docelowa temperatura grzałki"
+      },
+      "operating_mode": {
+        "name": "Tryb pracy",
+        "state": {
+          "OFF_MANUAL": "Wyłączono ręcznie",
+          "OFF": "Wyłączona",
+          "ON": "Włączona",
+          "MANUAL": "Ręczny",
+          "ROOM_TEMP_MANUAL": "Temperatura pomieszczenia (ręcznie)",
+          "ELEMENT_TEMP_MANUAL": "Temperatura grzałki (ręcznie)",
+          "ROOM_TEMP_SCHEDULE": "Temperatura pomieszczenia (harmonogram)",
+          "ELEMENT_TEMP_SCHEDULE": "Temperatura grzałki (harmonogram)"
+        }
+      }
+    }
+  },
+  "services": {
+    "thermostat": {
+      "name": "Termostat Terma MOA Blue",
+      "description": "Steruje wybranymi grzałkami jako jedną grupą. Temperatury podaje się w °C.",
+      "fields": {
+        "heaters": {
+          "name": "Grzałki",
+          "description": "Wybierz encje temperatury grzałki."
+        },
+        "mode": {
+          "name": "Tryb"
+        },
+        "sensor": {
+          "name": "Czujnik pokojowy",
+          "description": "Wymagany w trybie automatycznym."
+        },
+        "room": {
+          "name": "Docelowa temperatura pomieszczenia"
+        },
+        "element": {
+          "name": "Docelowa temperatura grzałek"
+        },
+        "hysteresis": {
+          "name": "Histereza",
+          "description": "Tryb Auto włącza ogrzewanie poniżej temperatury docelowej pomniejszonej o tę wartość i wyłącza po osiągnięciu celu."
+        }
+      }
+    }
+  },
+  "selector": {
+    "thermostat_mode": {
+      "options": {
+        "off": "Wyłącz",
+        "auto": "Automatyczny",
+        "manual": "Ręczny",
+        "preset": "Zapisz ustawienia bez włączania ogrzewania",
+        "adjust": "Zmień ustawienia aktywnego termostatu"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_request": {
+      "message": "Sprawdź ustawienia termostatu i zakres temperatur."
+    },
+    "invalid_temperature": {
+      "message": "Nieprawidłowa temperatura."
+    },
+    "access_denied": {
+      "message": "Brak uprawnień do sterowania grzałkami lub odczytu czujnika."
+    },
+    "starting": {
+      "message": "Home Assistant uruchamia się. Spróbuj za chwilę."
+    },
+    "group_conflict": {
+      "message": "Aktywna jest inna grupa. Najpierw wyłącz pierwotną grupę."
+    },
+    "active_settings": {
+      "message": "Zmień ustawienia na aktywnym termostacie."
+    },
+    "check_group": {
+      "message": "Sprawdź aktywną grupę i jej czujnik."
+    },
+    "full_group": {
+      "message": "Wyłącz całą pierwotną grupę."
+    },
+    "select_elements": {
+      "message": "Wybierz encje temperatury grzałek Terma."
+    },
+    "unavailable": {
+      "message": "Jedna z grzałek jest niedostępna."
+    },
+    "wait_off": {
+      "message": "Poczekaj na potwierdzenie wyłączenia."
+    },
+    "select_sensor": {
+      "message": "Wybierz dostępny czujnik temperatury."
+    },
+    "changed": {
+      "message": "Podczas konfiguracji zmieniła się grzałka. Sprawdź wybór."
+    },
+    "not_found": {
+      "message": "Nie znaleziono grzałki {address}."
+    },
+    "connect_failed": {
+      "message": "Nie udało się połączyć z grzałką {address}."
+    },
+    "communication_failed": {
+      "message": "Nie udało się odczytać stanu grzałki."
+    },
+    "unsupported_mode": {
+      "message": "Nieobsługiwany tryb ogrzewania."
+    },
+    "unconfirmed": {
+      "message": "Grzałka {address} nie potwierdziła polecenia."
+    }
+  }
+}
